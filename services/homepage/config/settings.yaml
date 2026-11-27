@@ -1,0 +1,11 @@
+title: PosiNAS Dashboard
+theme: dark
+color: slate
+headerStyle: boxed
+layout:
+  Serviços Locais (DNS):
+    style: grid
+    columns: 2
+  Serviços VPN (IP:Porta):
+    style: grid
+    columns: 2

@@ -1,0 +1,33 @@
+posinas/
+├── scripts
+│   └── posi-backup.sh
+├── services
+│   ├── adguard
+│   │   ├── .env.example
+│   │   ├── AdGuardHome.example.yaml
+│   │   └── docker-compose.yml
+│   ├── bookstack
+│   │   ├── .env.example
+│   │   └── docker-compose.yml
+│   ├── filebrowser
+│   │   ├── .env.example
+│   │   └── docker-compose.yml
+│   ├── homepage
+│   │   ├── config
+│   │   │   ├── services.yaml
+│   │   │   ├── settings.yaml
+│   │   │   └── widgets.yaml
+│   │   ├── .env.example
+│   │   └── docker-compose.yml
+│   ├── kavita
+│   │   ├── .env.example
+│   │   └── docker-compose.yml
+│   ├── nginx
+│   │   ├── conf.d
+│   │   │   └── posinas.conf.example
+│   │   └── docker-compose.yml
+│   └── wordpress
+│       ├── .env.example
+│       └── docker-compose.yml
+├── .gitignore
+└── README.md

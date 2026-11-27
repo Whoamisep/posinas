@@ -1,0 +1,34 @@
+services:
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:latest
+    container_name: bookstack
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - APP_URL=${BOOKSTACK_APP_URL:?defina BOOKSTACK_APP_URL no .env}
+      - APP_KEY=${BOOKSTACK_APP_KEY:?defina BOOKSTACK_APP_KEY no .env}
+      - DB_HOST=bookstack_db
+      - DB_USER=bookstack
+      - DB_PASS=${BOOKSTACK_DB_PASSWORD:?defina BOOKSTACK_DB_PASSWORD no .env}
+      - DB_DATABASE=bookstackapp
+    volumes:
+      - ./config:/config
+    ports:
+      - "${BOOKSTACK_PORT:-8085}:80"
+    restart: unless-stopped
+    depends_on:
+      - bookstack_db
+
+  bookstack_db:
+    image: lscr.io/linuxserver/mariadb:latest
+    container_name: bookstack_db
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - MYSQL_ROOT_PASSWORD=${BOOKSTACK_DB_ROOT_PASSWORD:?defina BOOKSTACK_DB_ROOT_PASSWORD no .env}
+      - MYSQL_DATABASE=bookstackapp
+      - MYSQL_USER=bookstack
+      - MYSQL_PASSWORD=${BOOKSTACK_DB_PASSWORD:?defina BOOKSTACK_DB_PASSWORD no .env}
+    volumes:
+      - ./db_data:/config
+    restart: unless-stopped

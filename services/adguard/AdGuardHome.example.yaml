@@ -1,0 +1,18 @@
+# Trecho ilustrativo: apenas os DNS Rewrites que resolvem os subdomínios
+# internos para o IP do servidor. O AdGuardHome.yaml real NÃO é versionado
+# (contém hash de senha, clientes e a configuração completa).
+# 192.0.2.10 é um IP de documentação (RFC 5737).
+filtering:
+  rewrites:
+    - domain: drive.posinas.lab
+      answer: 192.0.2.10
+      enabled: true
+    - domain: manga.posinas.lab
+      answer: 192.0.2.10
+      enabled: true
+    - domain: site.posinas.lab
+      answer: 192.0.2.10
+      enabled: true
+    - domain: dns.posinas.lab
+      answer: 192.0.2.10
+      enabled: true

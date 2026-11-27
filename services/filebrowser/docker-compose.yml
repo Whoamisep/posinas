@@ -1,0 +1,11 @@
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    ports:
+      - "${FILEBROWSER_PORT:-8082}:80"
+    volumes:
+      - ${STORAGE_PATH:-/mnt/armazenamento}:/srv/Armazenamento
+      - ${BACKUP_PATH:-/mnt/hd_externo}:/srv/Backup_PosiNAS
+      - ./data:/database
+    restart: unless-stopped

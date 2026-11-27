@@ -1,0 +1,16 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    ports:
+      - "${HOMEPAGE_PORT:-3000}:3000"
+    environment:
+      # Em produção, restrinja aos hosts que você realmente usa.
+      - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS:-localhost:3000}
+    volumes:
+      - ./config:/app/config
+      # Somente leitura: permite ver o status dos containers.
+      # Atenção: dá visibilidade total do Docker; use só em rede confiável.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${STORAGE_PATH:-/mnt/armazenamento}:/mnt/armazenamento:ro
+    restart: unless-stopped

@@ -1,0 +1,26 @@
+# Segredos
+.env
+*.env
+!.env.example
+
+# Dados e estado dos containers (nunca versionar)
+services/bookstack/config/
+services/bookstack/db_data/
+services/filebrowser/data/
+services/adguard/confdir/
+services/adguard/workdir/
+services/homepage/config/logs/
+AdGuardHome.yaml
+
+# Backups e dumps
+*.sql
+*.sql.gz
+*.tar.gz
+*.7z
+*.log
+
+# Ambientes e lixo local
+venv/
+.venv/
+.DS_Store
+Thumbs.db

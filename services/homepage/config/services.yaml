@@ -1,0 +1,58 @@
+# Exemplo: troque os hosts/IPs pelos do seu ambiente.
+
+# Coluna 1: acesso local via DNS (.posinas.lab)
+- Serviços Locais (DNS):
+    - BookStack:
+        icon: bookstack.png
+        href: "http://IP_DO_SERVIDOR:8085"
+        description: Base de Conhecimento do PosiNAS
+        container: bookstack
+
+    - FileBrowser:
+        icon: filebrowser.png
+        href: "http://drive.posinas.lab"
+        description: Gestor de Arquivos & Storage HD Externo
+        container: filebrowser
+
+    - Kavita:
+        icon: kavita.png
+        href: "http://manga.posinas.lab"
+        description: Biblioteca de Mangás, Manhwas e PDFs
+        container: kavita
+
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: "http://dns.posinas.lab"
+        description: DNS & Bloqueador de Anúncios
+
+    - Cockpit:
+        icon: cockpit.png
+        href: "http://IP_DO_SERVIDOR:9090"
+        description: Administração do Sistema Arch Linux
+
+    - WordPress:
+        icon: wordpress.png
+        href: "http://site.posinas.lab"
+        description: Painel do WordPress (desenvolvimento)
+
+# Coluna 2: acesso remoto via VPN (IP:porta)
+- Serviços VPN (IP:Porta):
+    - BookStack (VPN):
+        icon: bookstack.png
+        href: "http://IP_TAILSCALE:8085"
+        description: Base de Conhecimento do PosiNAS
+
+    - FileBrowser (VPN):
+        icon: filebrowser.png
+        href: "http://IP_TAILSCALE:8082"
+        description: Gestor de Arquivos
+
+    - Cockpit (VPN):
+        icon: cockpit.png
+        href: "http://IP_TAILSCALE:9090"
+        description: Administração do Sistema
+
+    - Painel Tailscale:
+        icon: tailscale.png
+        href: "https://login.tailscale.com/admin/machines"
+        description: Gestão da VPN de acesso remoto

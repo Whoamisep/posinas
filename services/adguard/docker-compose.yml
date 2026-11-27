@@ -1,0 +1,15 @@
+# Template baseado na imagem oficial; ajuste portas/rede ao seu ambiente.
+services:
+  adguardhome:
+    image: adguard/adguardhome:latest
+    container_name: adguardhome
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      # Interface web: usa 3000 só no assistente inicial; depois escuta
+      # na porta definida na configuração. Ajuste este mapeamento.
+      - "${ADGUARD_WEB_PORT:-3001}:3000/tcp"
+    volumes:
+      - ./workdir:/opt/adguardhome/work
+      - ./confdir:/opt/adguardhome/conf
