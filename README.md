@@ -4,6 +4,12 @@ Servidor pessoal self-hosted em **Arch Linux**, com serviços em **Docker Compos
 
 > Uso pessoal, apenas em rede local. O acesso remoto é feito por VPN (Tailscale), sem nenhuma porta exposta à internet.
 
+## Screenshots
+
+| Homepage (dashboard) | Cockpit (administração) | Samba acessado pelo Windows |
+|---|---|---|
+| ![Homepage](docs/img/dashboard_posinas.png) | ![Cockpit](docs/img/cockpit.png) | ![Samba no Windows](docs/img/samba_windows.png) |
+
 ## Arquitetura
 
 ```mermaid
@@ -21,19 +27,33 @@ flowchart LR
     DISCO -->|"backup diário"| HD[("HD externo")]
 ```
 
+## Hardware
+
+Roda em um equipamento Positivo C4128A-15 reaproveitado como servidor, com recursos modestos.
+
+| Componente | Especificação |
+|---|---|
+| CPU / RAM | 2 núcleos / 3,6 GiB |
+| Sistema (`/`) | eMMC de 128 GB, ext4 |
+| Armazenamento (`/mnt/armazenamento`) | HDD Toshiba de 500 GB, ext4 |
+| Backup (`/mnt/hd_externo`) | HD Toshiba de 1 TB, NTFS |
+| Rede | Gigabit via adaptador USB-to-RJ45 |
+
+Com os 9 containers no ar, o consumo fica em torno de 5% de CPU e 2 GiB de RAM.
+
 ## Serviços
 
-| Serviço | Container / porta | Subdomínio | Função |
-|---|---|---|---|
-| Homepage | `homepage` (3000) | n/a | Dashboard de monitoramento e atalhos |
-| BookStack | `bookstack` (8085) + `bookstack_db` | n/a | Wiki interna e base de conhecimento |
-| FileBrowser | `filebrowser` (8082) | `drive.posinas.lab` | Gestor web dos discos |
-| Kavita | `kavita` | `manga.posinas.lab` | Leitura digital (.cbz, .cbr, PDF) |
-| WordPress | `wordpress_app` (8086) + `wordpress_db` | `site.posinas.lab` | Ambiente web de desenvolvimento |
-| AdGuard Home | `adguardhome` | `dns.posinas.lab` | DNS local, bloqueio de anúncios e DNS Rewrites |
-| Nginx | `reverse_proxy` (80) | n/a | Proxy reverso para os subdomínios |
+| Serviço      | Container / porta                       | Subdomínio          | Função                                         |
+| ------------ | --------------------------------------- | ------------------- | ---------------------------------------------- |
+| Homepage     | `homepage` (3000)                       | n/a                 | Dashboard de monitoramento e atalhos           |
+| BookStack    | `bookstack` (8085) + `bookstack_db`     | n/a                 | Wiki interna e base de conhecimento            |
+| FileBrowser  | `filebrowser` (8082)                    | `drive.posinas.lab` | Gestor web dos discos                          |
+| Kavita       | `kavita`                                | `manga.posinas.lab` | Leitura digital (.cbz, .cbr, PDF)              |
+| WordPress    | `wordpress_app` (8086) + `wordpress_db` | `site.posinas.lab`  | Ambiente web de desenvolvimento                |
+| AdGuard Home | `adguardhome`                           | `dns.posinas.lab`   | DNS local, bloqueio de anúncios e DNS Rewrites |
+| Nginx        | `reverse_proxy` (80)                    | n/a                 | Proxy reverso para os subdomínios              |
 
-São 7 serviços em 9 containers. A administração do sistema é feita pelo **Cockpit** (porta 9090): terminal web, monitoramento, armazenamento, logs, usuários e serviços.
+São 7 serviços em 9 containers. Rodam direto no host, fora do Docker: **Samba** (compartilhamento), **Tailscale** (VPN) e **Cockpit** (porta 9090), que cuida da administração do sistema: terminal web, monitoramento, armazenamento, logs, usuários e serviços.
 
 ## Rede e armazenamento
 
@@ -41,7 +61,7 @@ São 7 serviços em 9 containers. A administração do sistema é feita pelo **C
 - **DNS:** o AdGuard Home resolve todos os subdomínios `.posinas.lab` por DNS Rewrites; o Nginx roteia cada um para o container certo.
 - **Acesso remoto:** Tailscale (VPN).
 - **Armazenamento:** disco interno em EXT4 (`/mnt/armazenamento`) e HD externo de backup (~1 TB, NTFS via `ntfs3`, montado pelo `fstab`).
-- **Compartilhamento:** Samba, acessível pelo Explorador de Arquivos do Windows.
+- **Compartilhamento:** Samba, acessível pelo Explorador de Arquivos do Windows. A configuração (`smb.conf`) não é versionada por conter dados pessoais e segue a documentação oficial do Samba.
 
 ## Backup automatizado
 
@@ -64,7 +84,7 @@ O que ele faz:
 
 Cada serviço tem sua pasta em `services/`, com um `docker-compose.yml` e um `.env.example`:
 
-```bash
+```
 cd services/bookstack
 cp .env.example .env      # preencha os valores (senhas, URL, portas)
 docker compose up -d
@@ -76,27 +96,28 @@ Em `services/nginx/conf.d/` e `services/adguard/` há **exemplos** (`*.example`)
 
 ## Desafios e soluções
 
-| Problema | Causa | Solução |
-|---|---|---|
-| `tar` falhava ao ler a configuração do AdGuard | Containers criam arquivos de propriedade do root | O script roda como root (auto-elevação com `sudo` e cron do root) |
-| `rsync` reportava erro ao ajustar datas de pastas no HD | Limitação do NTFS no Linux | `--omit-dir-times`, `--no-perms --no-owner --no-group` e `--modify-window=2` |
-| `flock` falhava com "Permissão negada" no root | `fs.protected_regular` impede o root de abrir arquivos de outro usuário em `/tmp` | Lockfile movido para `/run` |
-| Backup dizia "sucesso" mesmo com dump vazio | `>` cria o arquivo antes de saber se o comando funcionou | Dump em arquivo temporário, verificação do código de saída e do rodapé "Dump completed" |
-| `rsync --delete` não protege contra remoção acidental | Espelho apenas propaga o estado atual | `--backup --backup-dir` com histórico de 30 dias e checagem de origem vazia |
+| Problema                                                | Causa                                                                             | Solução                                                                                 |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tar` falhava ao ler a configuração do AdGuard          | Containers criam arquivos de propriedade do root                                  | O script roda como root (auto-elevação com `sudo` e cron do root)                       |
+| `rsync` reportava erro ao ajustar datas de pastas no HD | Limitação do NTFS no Linux                                                        | `--omit-dir-times`, `--no-perms --no-owner --no-group` e `--modify-window=2`            |
+| `flock` falhava com "Permissão negada" no root          | `fs.protected_regular` impede o root de abrir arquivos de outro usuário em `/tmp` | Lockfile movido para `/run`                                                             |
+| Backup dizia "sucesso" mesmo com dump vazio             | `>` cria o arquivo antes de saber se o comando funcionou                          | Dump em arquivo temporário, verificação do código de saída e do rodapé "Dump completed" |
+| `rsync --delete` não protege contra remoção acidental   | Espelho apenas propaga o estado atual                                             | `--backup --backup-dir` com histórico de 30 dias e checagem de origem vazia             |
 
 ## Segurança
 
 - Sem portas expostas à internet; acesso remoto só por Tailscale.
 - Segredos fora do repositório (`.env`, `AdGuardHome.yaml` e dumps no `.gitignore`).
-- O Homepage monta `/var/run/docker.sock` em modo somente leitura. Isso dá visibilidade total do Docker e só é aceitável porque o ambiente é uma LAN pessoal.
+- O Homepage monta `/var/run/docker.sock` com `:ro`, mas isso **não impede chamadas de escrita à API do Docker**: na prática, é um acesso amplo ao daemon. Só é aceitável porque o ambiente é uma LAN pessoal. Trocar por um `docker-socket-proxy` está nos próximos passos.
 - Tráfego interno em HTTP; o acesso remoto é protegido pelo túnel do Tailscale.
 
 ## Próximos passos
 
+- [ ] Teste periódico de restore dos dumps e documentação do procedimento
+- [ ] Trocar o acesso direto do Homepage ao `docker.sock` por um `docker-socket-proxy` (somente leitura de fato)
 - [ ] Cópia fora do local (restic + Backblaze B2) para os dados mais importantes
-- [ ] Teste periódico de restore dos dumps
-- [ ] Rotação dos logs (logrotate)
 - [ ] Fixar versões das imagens Docker (hoje `latest`)
+- [ ] Rotação dos logs (logrotate)
 - [ ] HTTPS interno com certificado local
 
 ## Estrutura do repositório
@@ -105,4 +126,4 @@ Veja [`estrutura.txt`](estrutura.txt).
 
 ## Stack
 
-Linux (Arch) · Docker · Docker Compose · Nginx · AdGuard Home · Samba · MariaDB · Tailscale · Cockpit · Bash · cron · rsync
+Linux (Arch) · Docker · Docker Compose · Nginx · AdGuard Home · Samba · MariaDB · Tailscale · Cockpit · Homepage · BookStack · Bash · cron · rsync
